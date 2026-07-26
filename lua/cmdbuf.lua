@@ -1,5 +1,7 @@
 local M = {}
 
+local last_cmd = ""
+
 Cmd_win_id = nil
 Cmd_buf = nil
 
@@ -54,6 +56,7 @@ local function submit_buffer_contents()
     local content = table.concat(lines, " ")
 
     if content ~= "" then
+        last_cmd = content
         vim.cmd(content)
 	vim.cmd('stopinsert')
     else
@@ -73,6 +76,12 @@ function M.toggle_ui()
     vim.api.nvim_buf_set_name(Cmd_buf, "Cmd_buffer")
 
     vim.api.nvim_set_option_value("filetype", "cmd", { buf = Cmd_buf })
+
+    if last_cmd ~= "" then
+        vim.api.nvim_buf_set_lines(Cmd_buf, 0, -1, false, { last_cmd })
+
+        vim.api.nvim_win_set_cursor(Cmd_win_id, { 1, #last_cmd })
+    end
 
     vim.keymap.set('n', 'q', close_buffer, { buffer = Cmd_buf, silent = true })
 
